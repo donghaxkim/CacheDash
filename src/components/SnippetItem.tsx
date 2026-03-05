@@ -1,15 +1,17 @@
 import { useState, useRef, useEffect } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, Reorder, motion } from 'framer-motion'
+import type { Snippet } from '@/hooks/useTabs'
 
 interface SnippetItemProps {
-  text: string
+  snippet: Snippet
   index: number
   onCopy: (text: string) => void
   onDelete: (index: number) => void
   onEdit: (index: number, newText: string) => void
 }
 
-export function SnippetItem({ text, index, onCopy, onDelete, onEdit }: SnippetItemProps) {
+export function SnippetItem({ snippet, index, onCopy, onDelete, onEdit }: SnippetItemProps) {
+  const { text } = snippet
   const [copied, setCopied] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editValue, setEditValue] = useState(text)
@@ -44,8 +46,8 @@ export function SnippetItem({ text, index, onCopy, onDelete, onEdit }: SnippetIt
 
   return (
     <>
-      <motion.div
-        layout
+      <Reorder.Item
+        value={snippet}
         initial={{ opacity: 0, y: 8 }}
         animate={{
           opacity: 1,
@@ -60,8 +62,9 @@ export function SnippetItem({ text, index, onCopy, onDelete, onEdit }: SnippetIt
           setContextMenu({ x: e.clientX, y: e.clientY })
         }}
         className="flex items-center cursor-pointer relative group rounded-md"
-        style={{ margin: '0 1rem', padding: '0.6rem 0.85rem', gap: '0.5rem', minHeight: '2.75rem', transition: 'background-color 0.15s ease' }}
-        whileHover={{ backgroundColor: 'var(--color-bg-hover)' }}
+        style={{ margin: '0 0.5rem', padding: '0.6rem 0.85rem', gap: '0.5rem', minHeight: '2.75rem', transition: 'background-color 0.15s ease', listStyle: 'none', borderBottom: '1px solid var(--color-border-light)' }}
+        whileHover={copied ? {} : { backgroundColor: 'var(--color-bg-hover)' }}
+        whileDrag={{ scale: 1.02, boxShadow: '0 4px 16px rgba(0,0,0,0.12)', zIndex: 50 }}
       >
         {editing ? (
           <input
@@ -121,7 +124,7 @@ export function SnippetItem({ text, index, onCopy, onDelete, onEdit }: SnippetIt
             </AnimatePresence>
           </>
         )}
-      </motion.div>
+      </Reorder.Item>
 
       {/* Snippet context menu */}
       {contextMenu && (

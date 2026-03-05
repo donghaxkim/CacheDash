@@ -37,7 +37,7 @@ export function InputBar({ onAdd }: InputBarProps) {
         className="flex-1 text-[13px] rounded-[10px] outline-none"
         style={{
           fontFamily: 'inherit',
-          padding: '0.6rem 1rem',
+          padding: '0.55rem',
           color: 'var(--color-text-primary)',
           background: 'var(--color-bg-secondary)',
           border: '1px solid transparent',

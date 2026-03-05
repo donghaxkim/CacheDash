@@ -24,6 +24,7 @@ export default function App() {
     addSnippet,
     deleteSnippet,
     editSnippet,
+    reorderSnippets,
   } = useTabs()
   const { history } = useClipboardHistory(isHistory)
   const { toast, showToast } = useToast()
@@ -60,6 +61,7 @@ export default function App() {
         onCopy={copyToClipboard}
         onDelete={deleteSnippet}
         onEdit={editSnippet}
+        onReorder={reorderSnippets}
       />
     )
   }

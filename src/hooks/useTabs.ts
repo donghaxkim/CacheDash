@@ -145,6 +145,18 @@ export function useTabs() {
     [update]
   )
 
+  const reorderSnippets = useCallback(
+    (newSnippets: Snippet[]) => {
+      update((s) => ({
+        ...s,
+        tabs: s.tabs.map((t) =>
+          t.id === s.activeTab ? { ...t, snippets: newSnippets } : t
+        ),
+      }))
+    },
+    [update]
+  )
+
   const activeTab = state.tabs.find((t) => t.id === state.activeTab) ?? null
   const isHistory = state.activeTab === 'history'
 
@@ -159,5 +171,6 @@ export function useTabs() {
     addSnippet,
     deleteSnippet,
     editSnippet,
+    reorderSnippets,
   }
 }
