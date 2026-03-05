@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 
 interface SnippetItemProps {
   text: string
@@ -34,7 +34,7 @@ export function SnippetItem({ text, index, onCopy, onDelete, onEdit }: SnippetIt
   const handleCopy = () => {
     onCopy(text)
     setCopied(true)
-    setTimeout(() => setCopied(false), 500)
+    setTimeout(() => setCopied(false), 1200)
   }
 
   const commitEdit = () => {
@@ -90,18 +90,35 @@ export function SnippetItem({ text, index, onCopy, onDelete, onEdit }: SnippetIt
             >
               {text}
             </span>
-            <motion.button
-              onClick={(e) => { e.stopPropagation(); onDelete(index) }}
-              className="text-[11px] w-5 h-5 flex items-center justify-center rounded cursor-pointer border-none opacity-0 group-hover:opacity-100 shrink-0"
-              style={{ background: 'transparent', color: 'var(--color-text-tertiary)' }}
-              whileHover={{
-                backgroundColor: 'var(--color-danger-bg)',
-                color: 'var(--color-danger)',
-              }}
-              transition={{ duration: 0.1 }}
-            >
-              x
-            </motion.button>
+            <AnimatePresence mode="wait">
+              {copied ? (
+                <motion.span
+                  key="copied"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  transition={{ duration: 0.15 }}
+                  className="text-[11px] font-medium shrink-0 pointer-events-none"
+                  style={{ color: 'var(--color-accent-strong)' }}
+                >
+                  Copied
+                </motion.span>
+              ) : (
+                <motion.button
+                  key="delete"
+                  onClick={(e) => { e.stopPropagation(); onDelete(index) }}
+                  className="text-[11px] w-5 h-5 flex items-center justify-center rounded cursor-pointer border-none opacity-0 group-hover:opacity-100 shrink-0"
+                  style={{ background: 'transparent', color: 'var(--color-text-tertiary)' }}
+                  whileHover={{
+                    backgroundColor: 'var(--color-danger-bg)',
+                    color: 'var(--color-danger)',
+                  }}
+                  transition={{ duration: 0.1 }}
+                >
+                  x
+                </motion.button>
+              )}
+            </AnimatePresence>
           </>
         )}
       </motion.div>

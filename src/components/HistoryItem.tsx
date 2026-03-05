@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { timeAgo } from '@/lib/utils'
 
 interface HistoryItemProps {
@@ -15,7 +15,7 @@ export function HistoryItem({ text, timestamp, index, onCopy }: HistoryItemProps
   const handleCopy = () => {
     onCopy(text)
     setCopied(true)
-    setTimeout(() => setCopied(false), 500)
+    setTimeout(() => setCopied(false), 1200)
   }
 
   return (
@@ -40,12 +40,33 @@ export function HistoryItem({ text, timestamp, index, onCopy }: HistoryItemProps
       >
         {text}
       </span>
-      <span
-        className="text-[11px] shrink-0 ml-auto"
-        style={{ color: 'var(--color-text-tertiary)' }}
-      >
-        {timeAgo(timestamp)}
-      </span>
+      <AnimatePresence mode="wait">
+        {copied ? (
+          <motion.span
+            key="copied"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.15 }}
+            className="text-[11px] font-medium shrink-0 ml-auto"
+            style={{ color: 'var(--color-accent-strong)' }}
+          >
+            Copied
+          </motion.span>
+        ) : (
+          <motion.span
+            key="time"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="text-[11px] shrink-0 ml-auto"
+            style={{ color: 'var(--color-text-tertiary)' }}
+          >
+            {timeAgo(timestamp)}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }

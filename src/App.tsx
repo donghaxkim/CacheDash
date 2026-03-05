@@ -31,7 +31,6 @@ export default function App() {
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      showToast('Copied!')
       chrome.runtime.sendMessage({ type: 'ADD_TO_HISTORY', text })
     } catch {
       showToast('Failed to copy')
