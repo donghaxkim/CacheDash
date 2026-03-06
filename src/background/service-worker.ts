@@ -87,10 +87,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 // Initialize on install
 chrome.runtime.onInstalled.addListener(async () => {
   // Initialize storage
-  const result = await chrome.storage.local.get('cachedash_state')
-  if (!result.cachedash_state) {
+  const result = await chrome.storage.local.get('cliptree_state')
+  if (!result.cliptree_state) {
     await chrome.storage.local.set({
-      cachedash_state: {
+      cliptree_state: {
         tabs: [{ id: 'pinned', name: 'Pinned', pinned: true, snippets: [] }],
         activeTab: 'pinned',
       },

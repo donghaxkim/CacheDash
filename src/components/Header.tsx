@@ -15,7 +15,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         className="text-sm font-semibold tracking-tight"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        CacheDash
+        ClipTree
       </span>
       <ThemeToggle theme={theme} onToggle={onToggleTheme} />
     </header>
