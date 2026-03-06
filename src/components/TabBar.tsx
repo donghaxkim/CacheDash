@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, Reorder } from 'framer-motion'
 import type { Tab } from '@/hooks/useTabs'
 
 interface TabBarProps {
@@ -9,9 +9,10 @@ interface TabBarProps {
   onAddTab: (name: string) => void
   onRenameTab: (id: string, name: string) => void
   onDeleteTab: (id: string) => void
+  onReorderTabs: (tabs: Tab[]) => void
 }
 
-export function TabBar({ tabs, activeTab, onSwitch, onAddTab, onRenameTab, onDeleteTab }: TabBarProps) {
+export function TabBar({ tabs, activeTab, onSwitch, onAddTab, onRenameTab, onDeleteTab, onReorderTabs }: TabBarProps) {
   const [adding, setAdding] = useState(false)
   const [newName, setNewName] = useState('')
   const [contextMenu, setContextMenu] = useState<{ tabId: string; x: number; y: number } | null>(null)
@@ -78,37 +79,54 @@ export function TabBar({ tabs, activeTab, onSwitch, onAddTab, onRenameTab, onDel
         onClick={() => onSwitch('history')}
       />
 
-      {/* Custom tabs */}
-      {tabs.filter(t => !t.pinned).map((tab) => (
-        renaming === tab.id ? (
-          <input
+      {/* Custom tabs (draggable) */}
+      <Reorder.Group
+        as="div"
+        axis="x"
+        values={tabs.filter(t => !t.pinned)}
+        onReorder={(reordered) => {
+          const pinned = tabs.filter(t => t.pinned)
+          onReorderTabs([...pinned, ...reordered])
+        }}
+        className="flex items-center"
+        style={{ gap: '0.5rem' }}
+      >
+        {tabs.filter(t => !t.pinned).map((tab) => (
+          <Reorder.Item
             key={tab.id}
-            ref={renameRef}
-            value={renameValue}
-            onChange={(e) => setRenameValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') commitRename()
-              if (e.key === 'Escape') setRenaming(null)
-            }}
-            onBlur={commitRename}
-            maxLength={24}
-            className="text-xs font-medium px-2 py-1 rounded outline-none w-16"
-            style={{
-              background: 'var(--color-bg)',
-              color: 'var(--color-text-primary)',
-              border: '1px solid var(--color-border)',
-            }}
-          />
-        ) : (
-          <TabButton
-            key={tab.id}
-            label={tab.name}
-            active={activeTab === tab.id}
-            onClick={() => onSwitch(tab.id)}
-            onContextMenu={(e) => handleContext(e, tab.id)}
-          />
-        )
-      ))}
+            value={tab}
+            dragListener={renaming !== tab.id}
+            style={{ listStyle: 'none' }}
+          >
+            {renaming === tab.id ? (
+              <input
+                ref={renameRef}
+                value={renameValue}
+                onChange={(e) => setRenameValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitRename()
+                  if (e.key === 'Escape') setRenaming(null)
+                }}
+                onBlur={commitRename}
+                maxLength={24}
+                className="text-xs font-medium px-2 py-1 rounded outline-none w-16"
+                style={{
+                  background: 'var(--color-bg)',
+                  color: 'var(--color-text-primary)',
+                  border: '1px solid var(--color-border)',
+                }}
+              />
+            ) : (
+              <TabButton
+                label={tab.name}
+                active={activeTab === tab.id}
+                onClick={() => onSwitch(tab.id)}
+                onContextMenu={(e) => handleContext(e, tab.id)}
+              />
+            )}
+          </Reorder.Item>
+        ))}
+      </Reorder.Group>
 
       {/* Add tab input or button */}
       {adding ? (

@@ -24,6 +24,7 @@ export default function App() {
     addSnippet,
     deleteSnippet,
     editSnippet,
+    reorderTabs,
     reorderSnippets,
   } = useTabs()
   const { history } = useClipboardHistory(isHistory)
@@ -79,6 +80,7 @@ export default function App() {
         onAddTab={addTab}
         onRenameTab={renameTab}
         onDeleteTab={deleteTab}
+        onReorderTabs={reorderTabs}
       />
 
       <AnimatePresence mode="wait">

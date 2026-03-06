@@ -145,6 +145,13 @@ export function useTabs() {
     [update]
   )
 
+  const reorderTabs = useCallback(
+    (newTabs: Tab[]) => {
+      update((s) => ({ ...s, tabs: newTabs }))
+    },
+    [update]
+  )
+
   const reorderSnippets = useCallback(
     (newSnippets: Snippet[]) => {
       update((s) => ({
@@ -171,6 +178,7 @@ export function useTabs() {
     addSnippet,
     deleteSnippet,
     editSnippet,
+    reorderTabs,
     reorderSnippets,
   }
 }
