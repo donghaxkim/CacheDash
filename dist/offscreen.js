@@ -1,1 +1,0 @@
-import"./assets/modulepreload-polyfill-B5Qt9EMX.js";let t="";function o(){const e=document.getElementById("clipboard-area");return e.value="",e.focus(),document.execCommand("paste"),e.value.trim()}function a(){try{const e=o();e&&e!==t&&(t=e,chrome.runtime.sendMessage({type:"CLIPBOARD_CHANGED",text:e}))}catch{}}setInterval(a,3e3);setTimeout(a,1e3);
