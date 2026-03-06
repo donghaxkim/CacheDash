@@ -3,20 +3,23 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { timeAgo } from '@/lib/utils'
 
 interface HistoryItemProps {
-  text: string
+  text?: string
+  imageDataUrl?: string
   timestamp: number
   index: number
-  onCopy: (text: string) => void
+  onCopy: (text?: string, imageDataUrl?: string) => void
 }
 
-export function HistoryItem({ text, timestamp, index, onCopy }: HistoryItemProps) {
+export function HistoryItem({ text, imageDataUrl, timestamp, index, onCopy }: HistoryItemProps) {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = () => {
-    onCopy(text)
+    onCopy(text, imageDataUrl)
     setCopied(true)
     setTimeout(() => setCopied(false), 1200)
   }
+
+  const isImage = !!imageDataUrl
 
   return (
     <motion.div
@@ -30,16 +33,42 @@ export function HistoryItem({ text, timestamp, index, onCopy }: HistoryItemProps
       exit={{ opacity: 0, x: -20 }}
       transition={{ duration: 0.15, delay: index * 0.02 }}
       onClick={handleCopy}
-      className="flex items-center cursor-pointer rounded-md"
-      style={{ margin: '0 1rem', padding: '0.6rem 0.85rem', gap: '0.5rem', minHeight: '2.75rem' }}
+      className="flex cursor-pointer rounded-md"
+      style={{
+        margin: '0 1rem',
+        padding: '0.6rem 0.85rem',
+        gap: '0.5rem',
+        minHeight: '2.75rem',
+        flexDirection: isImage ? 'column' : 'row',
+        alignItems: isImage ? 'flex-start' : 'center',
+      }}
       whileHover={{ backgroundColor: 'var(--color-bg-hover)' }}
     >
-      <span
-        className="flex-1 text-[13px] leading-relaxed overflow-hidden text-ellipsis whitespace-nowrap"
-        style={{ color: 'var(--color-text-primary)' }}
-      >
-        {text}
-      </span>
+      {isImage ? (
+        <div
+          className="w-full rounded overflow-hidden"
+          style={{
+            height: '100px',
+            background: 'var(--color-bg-hover)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <img
+            src={imageDataUrl}
+            alt="Clipboard image"
+            style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+          />
+        </div>
+      ) : (
+        <span
+          className="flex-1 text-[13px] leading-relaxed overflow-hidden text-ellipsis whitespace-nowrap"
+          style={{ color: 'var(--color-text-primary)' }}
+        >
+          {text}
+        </span>
+      )}
       <AnimatePresence mode="wait">
         {copied ? (
           <motion.span

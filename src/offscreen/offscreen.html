@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html>
   <body>
-    <textarea id="clipboard-area" style="position:absolute;left:-9999px"></textarea>
+    <div id="clipboard-area" contenteditable="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+    <canvas id="clipboard-canvas" style="display:none"></canvas>
     <script type="module" src="offscreen.ts"></script>
   </body>
 </html>

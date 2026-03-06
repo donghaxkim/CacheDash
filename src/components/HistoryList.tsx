@@ -4,7 +4,7 @@ import type { HistoryItem as HistoryItemType } from '@/lib/messages'
 
 interface HistoryListProps {
   history: HistoryItemType[]
-  onCopy: (text: string) => void
+  onCopy: (text?: string, imageDataUrl?: string) => void
 }
 
 export function HistoryList({ history, onCopy }: HistoryListProps) {
@@ -15,6 +15,7 @@ export function HistoryList({ history, onCopy }: HistoryListProps) {
           <HistoryItem
             key={`${item.timestamp}-${index}`}
             text={item.text}
+            imageDataUrl={item.imageDataUrl}
             timestamp={item.timestamp}
             index={index}
             onCopy={onCopy}

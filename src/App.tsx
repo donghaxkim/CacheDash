@@ -30,10 +30,19 @@ export default function App() {
   const { history } = useClipboardHistory(isHistory)
   const { toast, showToast } = useToast()
 
-  const copyToClipboard = async (text: string) => {
+  const copyToClipboard = async (text?: string, imageDataUrl?: string) => {
     try {
-      await navigator.clipboard.writeText(text)
-      chrome.runtime.sendMessage({ type: 'ADD_TO_HISTORY', text })
+      if (imageDataUrl) {
+        const res = await fetch(imageDataUrl)
+        const blob = await res.blob()
+        await navigator.clipboard.write([
+          new ClipboardItem({ [blob.type]: blob }),
+        ])
+        chrome.runtime.sendMessage({ type: 'ADD_TO_HISTORY', imageDataUrl })
+      } else if (text) {
+        await navigator.clipboard.writeText(text)
+        chrome.runtime.sendMessage({ type: 'ADD_TO_HISTORY', text })
+      }
     } catch {
       showToast('Failed to copy')
     }

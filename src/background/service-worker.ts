@@ -16,16 +16,26 @@ async function ensureOffscreen() {
 }
 
 // Storage helpers
-async function addToHistory(text: string) {
-  if (!text?.trim()) return
+interface HistoryEntry {
+  text?: string
+  imageDataUrl?: string
+  timestamp: number
+}
+
+async function addToHistory(entry: { text?: string; imageDataUrl?: string }) {
+  if (!entry.text?.trim() && !entry.imageDataUrl) return
   const data = await chrome.storage.local.get('clipboardHistory')
-  let history = (data.clipboardHistory || []) as Array<{ text: string; timestamp: number }>
+  let history = (data.clipboardHistory || []) as HistoryEntry[]
 
   // Remove duplicate
-  history = history.filter((item) => item.text !== text)
+  if (entry.text) {
+    history = history.filter((item) => item.text !== entry.text)
+  } else if (entry.imageDataUrl) {
+    history = history.filter((item) => item.imageDataUrl !== entry.imageDataUrl)
+  }
 
   // Add to front
-  history.unshift({ text, timestamp: Date.now() })
+  history.unshift({ ...entry, timestamp: Date.now() })
 
   // Trim
   if (history.length > MAX_HISTORY) {
@@ -46,7 +56,7 @@ async function clearHistory() {
 
 async function cleanupExpired() {
   const data = await chrome.storage.local.get('clipboardHistory')
-  let history = (data.clipboardHistory || []) as Array<{ text: string; timestamp: number }>
+  let history = (data.clipboardHistory || []) as HistoryEntry[]
   const cutoff = Date.now() - EXPIRY_MS
   history = history.filter((item) => item.timestamp > cutoff)
   await chrome.storage.local.set({ clipboardHistory: history })
@@ -55,7 +65,9 @@ async function cleanupExpired() {
 // Message listener
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'ADD_TO_HISTORY') {
-    addToHistory(message.text).then(() => sendResponse({ success: true }))
+    addToHistory({ text: message.text, imageDataUrl: message.imageDataUrl }).then(() =>
+      sendResponse({ success: true })
+    )
     return true
   }
 
@@ -70,7 +82,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === 'CLIPBOARD_CHANGED') {
-    addToHistory(message.text).then(() => sendResponse({ success: true }))
+    addToHistory({ text: message.text, imageDataUrl: message.imageDataUrl }).then(() =>
+      sendResponse({ success: true })
+    )
     return true
   }
 
